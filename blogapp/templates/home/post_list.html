@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blog Posts</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #007bff;
+            text-decoration: none;
+            margin-left: 15px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: 1px solid #007bff;
+        }
+
+        .nav-links a:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        .search-filter {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .search-form button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .category-link {
+            padding: 5px 15px;
+            background: #e9ecef;
+            color: #495057;
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .category-link.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .category-link:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        .posts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .post-content {
+            padding: 20px;
+        }
+
+        .post-title {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .post-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .post-title a:hover {
+            color: #007bff;
+        }
+
+        .post-meta {
+            color: #6c757d;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .post-excerpt {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .post-category {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #007bff;
+            color: white;
+            border-radius: 15px;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .no-posts {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><a href="{% url 'homepage' %}" style="text-decoration: none; color: inherit;">Blog AI</a></h1>
+        <div class="nav-links">
+            <a href="{% url 'post_list' %}">All Posts</a>
+            {% if user.is_authenticated %}
+                <span class="user-info">Welcome, {{ user.first_name|default:user.username }}!</span>
+                <a href="{% url 'logout' %}" style="background: #dc3545; border-color: #dc3545; color: white;">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'registration' %}">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="search-filter">
+        <form method="GET" class="search-form">
+            <input type="text" name="search" placeholder="Search posts..." value="{{ search_query|default:'' }}">
+            <button type="submit">Search</button>
+            {% if search_query %}
+                <a href="{% url 'post_list' %}" style="padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 4px;">Clear</a>
+            {% endif %}
+        </form>
+        
+        <div class="categories">
+            <a href="{% url 'post_list' %}" class="category-link {% if not current_category %}active{% endif %}">All Categories</a>
+            {% for category in categories %}
+                <a href="?category={{ category.slug }}" class="category-link {% if current_category == category.slug %}active{% endif %}">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if posts %}
+        <div class="posts-container">
+            {% for post in posts %}
+                <div class="post-card">
+                    <div class="post-content">
+                        <h2 class="post-title">
+                            <a href="{% url 'post_detail' post.slug %}">{{ post.title }}</a>
+                        </h2>
+                        <div class="post-meta">
+                            By {{ post.author.first_name }} {{ post.author.last_name|default:post.author.username }} • 
+                            {{ post.created_at|date:"M d, Y" }}
+                        </div>
+                        <div class="post-excerpt">
+                            {{ post.content|truncatewords:30|linebreaks }}
+                        </div>
+                        <a href="?category={{ post.category.slug }}" class="post-category">{{ post.category.name }}</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-posts">
+            <h3>No posts found</h3>
+            {% if search_query %}
+                <p>No posts match your search for "{{ search_query }}".</p>
+                <a href="{% url 'post_list' %}">View all posts</a>
+            {% elif current_category %}
+                <p>No posts found in this category.</p>
+                <a href="{% url 'post_list' %}">View all posts</a>
+            {% else %}
+                <p>No blog posts have been published yet.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</body>
+</html>

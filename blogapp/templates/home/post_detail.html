@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ post.title }} - Blog AI</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #007bff;
+            text-decoration: none;
+            margin-left: 15px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: 1px solid #007bff;
+        }
+
+        .nav-links a:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        .post-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .post-header {
+            padding: 30px 30px 20px 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .post-title {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 2.5em;
+            line-height: 1.2;
+        }
+
+        .post-meta {
+            color: #6c757d;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .post-category {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #007bff;
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .post-content {
+            padding: 30px;
+            line-height: 1.8;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .post-content p {
+            margin-bottom: 20px;
+        }
+
+        .related-posts {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .related-posts h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .related-post {
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .related-post:last-child {
+            margin-bottom: 0;
+        }
+
+        .related-post-title {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+        }
+
+        .related-post-title a {
+            color: #333;
+            text-decoration: none;
+        }
+
+        .related-post-title a:hover {
+            color: #007bff;
+        }
+
+        .related-post-meta {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 20px 0;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+
+        .back-link:hover {
+            background: #5a6268;
+        }
+
+        .user-info {
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><a href="{% url 'homepage' %}" style="text-decoration: none; color: inherit;">Blog AI</a></h1>
+        <div class="nav-links">
+            <a href="{% url 'post_list' %}">All Posts</a>
+            {% if user.is_authenticated %}
+                <span class="user-info">Welcome, {{ user.first_name|default:user.username }}!</span>
+                <a href="{% url 'logout' %}" style="background: #dc3545; border-color: #dc3545; color: white;">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'registration' %}">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{% url 'post_list' %}" class="back-link">← Back to Posts</a>
+
+    <div class="post-container">
+        <div class="post-header">
+            <h1 class="post-title">{{ post.title }}</h1>
+            <div class="post-meta">
+                By {{ post.author.first_name }} {{ post.author.last_name|default:post.author.username }} • 
+                {{ post.created_at|date:"F d, Y" }} • 
+                {% if post.updated_at != post.created_at %}
+                    Updated {{ post.updated_at|date:"F d, Y" }}
+                {% endif %}
+            </div>
+            <a href="{% url 'post_list' %}?category={{ post.category.slug }}" class="post-category">{{ post.category.name }}</a>
+        </div>
+        
+        <div class="post-content">
+            {{ post.content|linebreaks }}
+        </div>
+
+        {% if related_posts %}
+            <div class="related-posts">
+                <h3>Related Posts</h3>
+                {% for related_post in related_posts %}
+                    <div class="related-post">
+                        <h4 class="related-post-title">
+                            <a href="{% url 'post_detail' related_post.slug %}">{{ related_post.title }}</a>
+                        </h4>
+                        <div class="related-post-meta">
+                            By {{ related_post.author.first_name }} {{ related_post.author.last_name|default:related_post.author.username }} • 
+                            {{ related_post.created_at|date:"M d, Y" }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

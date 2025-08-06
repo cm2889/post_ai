@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blog Home</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #007bff;
+            text-decoration: none;
+            margin-left: 15px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: 1px solid #007bff;
+        }
+
+        .nav-links a:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+            border-color: #bd2130;
+        }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .success {
+            color: green;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .user-info {
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Blog AI</h1>
+        <div class="nav-links">
+            <a href="{% url 'post_list' %}">Blog Posts</a>
+            {% if user.is_authenticated %}
+                <span class="user-info">Welcome, {{ user.first_name|default:user.username }}!</span>
+                <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'registration' %}">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="success">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% if user.is_authenticated %}
+            <h2>Welcome to your Dashboard!</h2>
+            <p>Hello {{ user.first_name }} {{ user.last_name }}, you are successfully logged in.</p>
+            
+            {% if user.profile %}
+                <div style="margin-top: 20px;">
+                    <h3>Your Profile Information:</h3>
+                    <p><strong>Username:</strong> {{ user.username }}</p>
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    <p><strong>Phone:</strong> {{ user.profile.phone }}</p>
+                    {% if user.profile.date_of_birth %}
+                        <p><strong>Date of Birth:</strong> {{ user.profile.date_of_birth }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <h2>Welcome to Blog AI</h2>
+            <p>Please login or register to access your account.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
